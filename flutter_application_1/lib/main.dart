@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'dart:convert';
+import 'package:http/http.dart' as http;
 
 void main() {
   runApp(const SmartQueueApp());
@@ -21,7 +23,7 @@ class SmartQueueApp extends StatelessWidget {
   }
 }
 
-// ================= LOGIN PAGE =================
+// ================= LOGIN PAGE (UPDATED WITH REAL BACKEND) =================
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
 
@@ -33,6 +35,64 @@ class _LoginPageState extends State<LoginPage> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  
+  // 1. Yeh naya variable humne loading spinner dikhane ke liye add kiya hai
+  bool _isLoading = false;
+
+  // 2. Yeh hai asli function jo aapke Node.js server ko hit karega
+  Future<void> _loginUser() async {
+    setState(() {
+      _isLoading = true;
+    });
+
+    // 🔴 AGAR IP CONFIG SE ERROR AAYE TOH US VALI COMMAND SE CHALANA JO MAINE SABSE PEHLE BATI THI
+    // YAHAN APNA ASLI IPv4 ADDRESS DAALEIN (Jaise: 192.168.1.5 ya jo bhi aapka aya ho)
+    final String apiUrl = 'http://localhost:5000/api/auth/login'; 
+    try {
+      final response = await http.post(
+        Uri.parse(apiUrl),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'email': _emailController.text.trim(),
+          'phoneNumber': _emailController.text.trim(),
+          'password': _passwordController.text,
+        }),
+      );
+
+      final data = jsonDecode(response.body);
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        // Agar login success hua toh console mein token dikhega
+        // ignore: avoid_print
+        print('Token Received: ${data['token']}');
+        
+        if (!mounted) return;
+        // Direct patient dashboard par bhej do
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (context) => const PatientDashboardPage()),
+        );
+      } else {
+        // Agar password galat hai ya user nahi mila
+        _showErrorSnackBar(data['message'] ?? 'Login Failed 🚫');
+      }
+    } catch (error) {
+      // Agar server connect hi nahi ho paa raha hai
+      _showErrorSnackBar('Server se connect nahi ho raha! Check IP/Server 📡');
+      // ignore: avoid_print
+      print('Login Error: $error');
+    } finally {
+      setState(() {
+        _isLoading = false;
+      });
+    }
+  }
+
+  void _showErrorSnackBar(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message), backgroundColor: Colors.redAccent),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -79,20 +139,23 @@ class _LoginPageState extends State<LoginPage> {
                   ),
                 ),
                 const SizedBox(height: 24),
+                
+                // 3. YAHAN BUTTON KO UPDATE KIYA HAI:
                 ElevatedButton(
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (context) => const PatientDashboardPage()),
-                    );
-                  },
+                  onPressed: _isLoading ? null : _loginUser,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.blueAccent,
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
-                  child: const Text('Login as Patient User', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                  child: _isLoading 
+                      ? const SizedBox(
+                          height: 20, 
+                          width: 20, 
+                          child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2)
+                        )
+                      : const Text('Login as Patient User', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                 ),
                 const SizedBox(height: 12),
                 OutlinedButton(
