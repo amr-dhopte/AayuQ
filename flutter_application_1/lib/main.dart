@@ -21,7 +21,7 @@ class SmartQueueApp extends StatelessWidget {
   }
 }
 
-// ================= LOGIN PAGE WITH VALIDATION =================
+// ================= LOGIN PAGE =================
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
 
@@ -33,22 +33,6 @@ class _LoginPageState extends State<LoginPage> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-
-  @override
-  void dispose() {
-    _emailController.dispose();
-    _passwordController.dispose();
-    super.dispose();
-  }
-
-  void _submitLogin() {
-    if (_formKey.currentState!.validate()) {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (context) => const PatientDashboardPage()),
-      );
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -83,12 +67,6 @@ class _LoginPageState extends State<LoginPage> {
                     prefixIcon: const Icon(Icons.person_outline_rounded),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                   ),
-                  keyboardType: TextInputType.emailAddress,
-                  validator: (value) {
-                    if (value == null || value.isEmpty) return 'Please enter your email 🚫';
-                    if (!value.contains('@') || !value.contains('.')) return 'Please enter a valid email 📧';
-                    return null;
-                  },
                 ),
                 const SizedBox(height: 16),
                 TextFormField(
@@ -99,22 +77,38 @@ class _LoginPageState extends State<LoginPage> {
                     prefixIcon: const Icon(Icons.lock_outline_rounded),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                   ),
-                  validator: (value) {
-                    if (value == null || value.isEmpty) return 'Please enter your password 🚫';
-                    if (value.length < 6) return 'Password must be at least 6 characters 🔑';
-                    return null;
-                  },
                 ),
                 const SizedBox(height: 24),
                 ElevatedButton(
-                  onPressed: _submitLogin,
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (context) => const PatientDashboardPage()),
+                    );
+                  },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.blueAccent,
                     foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
-                  child: const Text('Sign In', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                  child: const Text('Login as Patient User', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                ),
+                const SizedBox(height: 12),
+                OutlinedButton(
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (context) => const HospitalStaffPage()),
+                    );
+                  },
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: Colors.blueAccent,
+                    side: const BorderSide(color: Colors.blueAccent, width: 1.5),
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                  child: const Text('Go to Hospital Staff Desk 🏥', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                 ),
               ],
             ),
@@ -125,7 +119,7 @@ class _LoginPageState extends State<LoginPage> {
   }
 }
 
-// ================= DYNAMIC PATIENT DASHBOARD PAGE =================
+// ================= PATIENT DASHBOARD =================
 class PatientDashboardPage extends StatefulWidget {
   const PatientDashboardPage({super.key});
 
@@ -134,29 +128,19 @@ class PatientDashboardPage extends StatefulWidget {
 }
 
 class _PatientDashboardPageState extends State<PatientDashboardPage> {
-  // Yeh variables screen par live data update karenge
   int currentCallingToken = 12;
   int myTokenNumber = 18;
   int estimatedWaitTime = 24;
 
-  // Fake Live Update Simulation Function
   void _refreshQueueStatus() {
     setState(() {
-      // Jaise hi hospital se "Next" dabega, ye state change hogi
       if (currentCallingToken < myTokenNumber) {
-        currentCallingToken++; // Agla patient andar gaya
-        estimatedWaitTime = (myTokenNumber - currentCallingToken) * 4; // Per patient 4 min assume kiya
+        currentCallingToken++;
+        estimatedWaitTime = (myTokenNumber - currentCallingToken) * 4;
       } else {
-        estimatedWaitTime = 0; // Aapka number aa gaya!
+        estimatedWaitTime = 0;
       }
     });
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Live Queue Status Updated! 🔄'),
-        duration: Duration(seconds: 1),
-      ),
-    );
   }
 
   @override
@@ -165,28 +149,19 @@ class _PatientDashboardPageState extends State<PatientDashboardPage> {
       appBar: AppBar(
         title: const Text('Patient Dashboard', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
         backgroundColor: Colors.blueAccent,
-        elevation: 2,
       ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Welcome, Sonia! 👋',
-              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.black87),
-            ),
-            const SizedBox(height: 4),
-            const Text(
-              'Real-time token and queue tracking.',
-              style: TextStyle(fontSize: 14, color: Colors.grey),
-            ),
+            const Text('Welcome, Sonia! 👋', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
             const SizedBox(height: 24),
 
-            // CARD 1: Token Status & Dynamic Live ETA
+            // Token Card
             Card(
               elevation: 4,
-              shadowColor: Colors.blueAccent.withValues(alpha: 0.2), // Naya fixed parameter
+              shadowColor: Colors.blueAccent.withValues(alpha: 0.2),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
               child: Padding(
                 padding: const EdgeInsets.all(16.0),
@@ -211,17 +186,17 @@ class _PatientDashboardPageState extends State<PatientDashboardPage> {
                         Text('#$myTokenNumber', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.blueAccent)),
                       ],
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 12),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text('Estimated Waiting Time:', style: TextStyle(fontSize: 16)),
-                        Text(
-                          estimatedWaitTime > 0 ? '~$estimatedWaitTime Mins' : 'Your Turn! Go Inside 🏃‍♂️',
-                          style: TextStyle(
-                            fontSize: 16, 
-                            fontWeight: FontWeight.bold, 
-                            color: estimatedWaitTime > 0 ? Colors.orangeAccent : Colors.green
+                        const Text('Status:', style: TextStyle(fontSize: 16)),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            estimatedWaitTime > 0 ? '~$estimatedWaitTime Mins Wait' : 'Your Turn! Go Inside 🏃‍♂️',
+                            textAlign: TextAlign.end,
+                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: estimatedWaitTime > 0 ? Colors.orangeAccent : Colors.green),
                           ),
                         ),
                       ],
@@ -231,22 +206,39 @@ class _PatientDashboardPageState extends State<PatientDashboardPage> {
               ),
             ),
             const SizedBox(height: 16),
-
-            // Refresh Button to simulate WebSocket/Live Server update
             ElevatedButton.icon(
               onPressed: _refreshQueueStatus,
               icon: const Icon(Icons.refresh_rounded),
-              label: const Text('Refresh Live Status', style: TextStyle(fontWeight: FontWeight.bold)),
-              style: ElevatedButton.styleFrom(
-                minimumSize: const Size.fromHeight(45),
-                backgroundColor: Colors.blue[50],
-                foregroundColor: Colors.blueAccent,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              label: const Text('Refresh Live Status'),
+              style: ElevatedButton.styleFrom(minimumSize: const Size.fromHeight(45)),
+            ),
+            const SizedBox(height: 20),
+
+            // NEW: QUEUE PREDICTION & SMART ALERT CARD
+            Card(
+              elevation: 3,
+              color: Colors.amber[50],
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: Colors.amber[300]!)),
+              child: ListTile(
+                contentPadding: const EdgeInsets.all(16),
+                leading: const CircleAvatar(
+                  backgroundColor: Colors.amber,
+                  child: Icon(Icons.add_location_alt_rounded, color: Colors.black87),
+                ),
+                title: const Text('Ghar se Kab Niklein? 🚗', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.black87)),
+                subtitle: const Text('Smart prediction based on distance & queue speed.'),
+                trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 16, color: Colors.black54),
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => SmartAlertPage(waitTime: estimatedWaitTime)),
+                  );
+                },
               ),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 12),
 
-            // CARD 2: Voice Assistant for Registration
+            // Voice Assistant Card
             Card(
               elevation: 3,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -254,17 +246,296 @@ class _PatientDashboardPageState extends State<PatientDashboardPage> {
                 contentPadding: const EdgeInsets.all(16),
                 leading: const CircleAvatar(
                   backgroundColor: Colors.blueAccent,
-                  radius: 28,
-                  child: Icon(Icons.mic, color: Colors.white, size: 28),
+                  child: Icon(Icons.mic, color: Colors.white),
                 ),
-                title: const Text('Voice-First OPD Booking', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                title: const Text('Voice-First OPD Booking', style: TextStyle(fontWeight: FontWeight.bold)),
                 subtitle: const Text('Tap to book token using regional voice commands'),
-                trailing: const Icon(Icons.arrow_forward_ios, size: 14),
+                trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 16, color: Colors.grey),
                 onTap: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Voice Assistant Interface initializing... 🎙️')),
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => const VoiceAssistantPage()),
                   );
                 },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ================= NEW: SMART ALERT & PREDICTION SCREEN =================
+class SmartAlertPage extends StatelessWidget {
+  final int waitTime;
+  const SmartAlertPage({super.key, required this.waitTime});
+
+  @override
+  Widget build(BuildContext context) {
+    // Basic logic: Maan lo hospital pahunchne me 15 mins lagte hain
+    int travelTime = 15;
+    int bufferTime = waitTime - travelTime;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Smart Travel Alert', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+        backgroundColor: Colors.amber[700],
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(24.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const SizedBox(height: 10),
+            Icon(Icons.directions_run_rounded, size: 80, color: Colors.amber[800]),
+            const SizedBox(height: 16),
+            Text(
+              'Uncertainty Tracker 🧭',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.amber[900]),
+            ),
+            const SizedBox(height: 30),
+
+            // Summary Info
+            Card(
+              elevation: 2,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              child: Padding(
+                padding: const EdgeInsets.all(20.0),
+                child: Column(
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text('Total OPD Wait Time:', style: TextStyle(fontSize: 16)),
+                        Text('~$waitTime Mins', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                      ],
+                    ),
+                    const Divider(height: 24),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text('Your Travel Time (Live):', style: TextStyle(fontSize: 16)),
+                        Text('$travelTime Mins', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.blue)),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 24),
+
+            // Final Decision Box
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: bufferTime > 5 ? Colors.green[50] : Colors.red[50],
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: bufferTime > 5 ? Colors.green : Colors.red, width: 1)
+              ),
+              child: Column(
+                children: [
+                  Text(
+                    bufferTime > 5 ? 'SUGGESTION: STAY AT HOME 🏠' : 'SUGGESTION: LEAVE IMMEDIATELY 🚨',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: bufferTime > 5 ? Colors.green[800] : Colors.red[900]),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    bufferTime > 5 
+                      ? 'Aap sukoon se ghar baithein. Aapko nikalne ke liye abhi bhi taxriban ${bufferTime - 5} minutes bache hain.'
+                      : 'Hospital mein rush chal raha hai aur aapka number aane waala hai. Abhi niklein!',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 14, color: Colors.grey[800]),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ================= VOICE ASSISTANT SCREEN =================
+class VoiceAssistantPage extends StatefulWidget {
+  const VoiceAssistantPage({super.key});
+
+  @override
+  State<VoiceAssistantPage> createState() => _VoiceAssistantPageState();
+}
+
+class _VoiceAssistantPageState extends State<VoiceAssistantPage> {
+  bool _isListening = false;
+  String _recognizedText = "Tap the microphone and tell me what you need...";
+  String _aiResponse = "";
+
+  void _simulateVoiceInput() {
+    setState(() {
+      _isListening = true;
+      _recognizedText = "Listening...";
+      _aiResponse = "";
+    });
+
+    Future.delayed(const Duration(seconds: 3), () {
+      setState(() {
+        _isListening = false;
+        _recognizedText = '"Mujhe kal subah Civil Hospital mein aankhon ke doctor ko dikhana hai."';
+        _aiResponse = 'AI Assistant: Processing Ophthalmology Dept... Your Token #24 booked successfully for tomorrow morning! 👁️✨';
+      });
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Voice Assistant AI', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+        backgroundColor: Colors.redAccent,
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(24.0),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Column(
+              children: [
+                const SizedBox(height: 20),
+                Text('Bol kar Token Book Karein 🎙️', textAlign: TextAlign.center, style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.redAccent[700])),
+                const SizedBox(height: 8),
+                const Text('Supports Hindi, Marathi, and English', textAlign: TextAlign.center, style: TextStyle(color: Colors.grey, fontWeight: FontWeight.w500)),
+              ],
+            ),
+            Card(
+              color: Colors.grey[100],
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: Colors.grey[300]!)),
+              child: Padding(
+                padding: const EdgeInsets.all(20.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('YOUR SPEECH:', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.grey)),
+                    const SizedBox(height: 6),
+                    Text(_recognizedText, style: TextStyle(fontSize: 16, fontStyle: FontStyle.italic, color: _isListening ? Colors.redAccent : Colors.black87)),
+                    if (_aiResponse.isNotEmpty) ...[
+                      const Divider(height: 32),
+                      const Text('SYSTEM RESPONSE:', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.grey)),
+                      const SizedBox(height: 6),
+                      Text(_aiResponse, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.green)),
+                    ]
+                  ],
+                ),
+              ),
+            ),
+            Column(
+              children: [
+                GestureDetector(
+                  onTap: _simulateVoiceInput,
+                  child: AvatarGlow(
+                    animate: _isListening,
+                    glowColor: Colors.redAccent,
+                    child: CircleAvatar(
+                      backgroundColor: _isListening ? Colors.red[700] : Colors.redAccent,
+                      radius: 50,
+                      child: Icon(_isListening ? Icons.graphic_eq_rounded : Icons.mic_rounded, color: Colors.white, size: 45),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Text(_isListening ? 'Listening to your voice...' : 'Tap Mic to Start Speaking', style: TextStyle(fontWeight: FontWeight.bold, color: _isListening ? Colors.red : Colors.grey[700])),
+                const SizedBox(height: 40),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class AvatarGlow extends StatelessWidget {
+  final Widget child;
+  final bool animate;
+  final Color glowColor;
+  const AvatarGlow({super.key, required this.child, required this.animate, required this.glowColor});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        boxShadow: animate ? [BoxShadow(color: glowColor.withValues(alpha: 0.4), blurRadius: 30, spreadRadius: 15)] : [],
+      ),
+      child: child,
+    );
+  }
+}
+
+// ================= HOSPITAL STAFF DASHBOARD =================
+class HospitalStaffPage extends StatefulWidget {
+  const HospitalStaffPage({super.key});
+
+  @override
+  State<HospitalStaffPage> createState() => _HospitalStaffPageState();
+}
+
+class _HospitalStaffPageState extends State<HospitalStaffPage> {
+  int liveTokenCounter = 12;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Hospital OPD Counter', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+        backgroundColor: Colors.indigo,
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(24.0),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Icon(Icons.assignment_ind_rounded, size: 100, color: Colors.indigo),
+            const SizedBox(height: 16),
+            const Text('OPD Counter Desk 1', textAlign: TextAlign.center, style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+            const Text('Civil Hospital - General Medicine', textAlign: TextAlign.center, style: TextStyle(color: Colors.grey)),
+            const SizedBox(height: 40),
+            Card(
+              color: Colors.indigo[50],
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 32.0),
+                child: Column(
+                  children: [
+                    const Text('CURRENTLY CALLING TOKEN', style: TextStyle(fontSize: 14, color: Colors.indigo, fontWeight: FontWeight.bold)),
+                    const SizedBox(height: 12),
+                    Text('#$liveTokenCounter', style: const TextStyle(fontSize: 64, fontWeight: FontWeight.bold, color: Colors.indigo)),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 40),
+            ElevatedButton(
+              onPressed: () {
+                setState(() {
+                  liveTokenCounter++;
+                });
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.indigo,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 20),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              ),
+              child: const Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.navigate_next_rounded, size: 32),
+                  SizedBox(width: 8),
+                  Text('NEXT PATIENT', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                ],
               ),
             ),
           ],
