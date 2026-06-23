@@ -42,8 +42,9 @@ exports.loginUser = async (req, res) => {
         const { phoneNumber, password } = req.body;
 
         const user = await User.findOne({ phoneNumber });
+        console.log("👉 FRONTEND SE AAYA:", req.body);
         if (!user || user.password !== password) {
-            return res.status(401).json({ success: false, message: "Invalid Phone Number ya Password!" });
+            return res.status(401).json({ success: false, message: "Invalid Number / Password!" });
         }
 
         res.status(200).json({
