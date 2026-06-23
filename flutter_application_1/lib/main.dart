@@ -184,7 +184,7 @@ class _LoginPageState extends State<LoginPage> {
   }
 }
 
-// ================= PATIENT DASHBOARD PAGE (WITH AI & TRAVEL UPDATES) =================
+// ================= PATIENT DASHBOARD PAGE (SOCKET ENABLED) =================
 class PatientDashboardPage extends StatefulWidget {
   const PatientDashboardPage({super.key});
 
@@ -208,11 +208,12 @@ class _PatientDashboardPageState extends State<PatientDashboardPage> {
       .setTransports(['websocket'])
       .disableAutoConnect()
       .build());
-    socket.connect();
 
+    socket.connect();
     // ignore: avoid_print
     socket.onConnect((_) => print('📱 Patient Dashboard connected to Socket!'));
 
+    // ⚡ JADOO: Server se jab bhi update aayega, UI automatically badal jayega
     socket.on('queue_updated', (data) {
       if (mounted) {
         setState(() {
@@ -238,21 +239,6 @@ class _PatientDashboardPageState extends State<PatientDashboardPage> {
         backgroundColor: Colors.blueAccent,
         foregroundColor: Colors.white,
         elevation: 0,
-        actions: [
-          // 🚪 AAPKA LOGOUT / EXIT OPTION WAPAS AA GAYA!
-          IconButton(
-            icon: const Icon(Icons.logout_rounded),
-            tooltip: 'Exit App',
-            onPressed: () {
-              socket.disconnect(); // Socket pipe connection saaf karo
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (context) => const LoginPage()),
-              );
-            },
-          ),
-          const SizedBox(width: 8),
-        ],
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20.0),
@@ -276,8 +262,8 @@ class _PatientDashboardPageState extends State<PatientDashboardPage> {
                     const SizedBox(height: 10),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                      decoration: BoxDecoration(color: Colors.white.withAlpha(50), borderRadius: BorderRadius.circular(12)),
-                      child: const Text('Your Token: #18', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                      decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.21), borderRadius: BorderRadius.circular(20)),
+                      child: Text('Your Token: #18', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
                     ),
                   ],
                 ),
@@ -316,47 +302,6 @@ class _PatientDashboardPageState extends State<PatientDashboardPage> {
                   ),
                 ),
               ],
-            ),
-            
-            const SizedBox(height: 32),
-            const Text('SMART ACTIONS ⚡', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.grey, letterSpacing: 1.1)),
-            const SizedBox(height: 12),
-
-            // 🧭 1. SMART LEAVE HOME ALERT BUTTON CARD
-            Card(
-              elevation: 2,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-              child: ListTile(
-                leading: CircleAvatar(backgroundColor: Colors.amber[100], child: Icon(Icons.directions_run_rounded, color: Colors.amber[800])),
-                title: const Text('Smart Travel Tracker', style: TextStyle(fontWeight: FontWeight.bold)),
-                subtitle: const Text('Ghar se kab nikalna hai prediction dekho'),
-                trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 16),
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (context) => SmartAlertPage(waitTime: waitingPatients * 5)),
-                  );
-                },
-              ),
-            ),
-            const SizedBox(height: 8),
-
-            // 🎙️ 2. VOICE ASSISTANT AI CARD
-            Card(
-              elevation: 2,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-              child: ListTile(
-                leading: CircleAvatar(backgroundColor: Colors.red[100], child: const Icon(Icons.mic_rounded, color: Colors.redAccent)),
-                title: const Text('Voice Assistant AI', style: TextStyle(fontWeight: FontWeight.bold)),
-                subtitle: const Text('Bol kar automatic token book karein'),
-                trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 16),
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (context) => const VoiceAssistantPage()),
-                  );
-                },
-              ),
             ),
           ],
         ),
@@ -568,6 +513,7 @@ class AvatarGlow extends StatelessWidget {
 }
 
 // ================= HOSPITAL STAFF PAGE (SOCKET TRANSMITTER) =================
+// ================= HOSPITAL STAFF PAGE (SOCKET TRANSMITTER) =================
 class HospitalStaffPage extends StatefulWidget {
   const HospitalStaffPage({super.key});
 
@@ -591,9 +537,10 @@ class _HospitalStaffPageState extends State<HospitalStaffPage> {
       .setTransports(['websocket'])
       .disableAutoConnect()
       .build());
+
     socket.connect();
     // ignore: avoid_print
-    print('🏥 Staff Desk Connected to Server!');
+    socket.onConnect((_) => print('🏥 Staff Desk Connected to Server!'));
   }
 
   void _nextPatient() {
@@ -601,6 +548,8 @@ class _HospitalStaffPageState extends State<HospitalStaffPage> {
       _currentToken++;
       if (_waitingPatients > 0) _waitingPatients--;
     });
+
+    // ⚡ Signal broadcasting to server
     socket.emit('next_patient', {
       'currentToken': _currentToken,
       'waitingPatients': _waitingPatients,
